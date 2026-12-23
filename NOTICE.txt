@@ -1,0 +1,21 @@
+Lecture: read French books with word and sentence help, without internet.
+Books you import stay on your own device.
+
+dictionary.part*.bin
+  Made from the English and French Wiktionary, extracted by kaikki.org (wiktextract).
+  Shortened and repackaged. Text by Wiktionary contributors, CC BY-SA 4.0 and GFDL.
+  https://en.wiktionary.org  https://fr.wiktionary.org  https://kaikki.org
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+model/
+  French to English model from Mozilla's Firefox Translations, Mozilla Public License 2.0.
+  The model file is split in pieces and otherwise unchanged.
+  https://github.com/mozilla/translations  https://www.mozilla.org/MPL/2.0/
+
+engine/
+  @browsermt/bergamot-translator 0.4.9, Mozilla Public License 2.0, unchanged.
+  https://github.com/browsermt/bergamot-translator
+
+pdf/
+  pdf.js (pdfjs-dist 6.5.438), Mozilla, Apache License 2.0, unchanged.
+  https://github.com/mozilla/pdf.js  https://www.apache.org/licenses/LICENSE-2.0

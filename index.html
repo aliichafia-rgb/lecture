@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, viewport-fit=cover">
+<title>Lecture</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lecture">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f3fa8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#fff,#000);--ink:light-dark(#1a1c22,#d9dce3);--soft:light-dark(#5c6270,#99a1b0);
+--line:light-dark(#dfe2e8,#2a2f3b);--blue:light-dark(#1f3fa8,#8fabff);--band:light-dark(#1f3fa8,#1a2850);--card:light-dark(#fff,#171a21);--mark:light-dark(#ffe27a,#6b5510)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+button,select{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select option{background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
+
+#library header{background:var(--band);color:#fff;padding:56px max(5vw,20px) 48px;display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between}
+h1{font:600 44px/1.05 "Sitka Heading","Sitka Text",Georgia,serif;margin:0 0 10px}
+#library header p{margin:0;max-width:52ch}
+#add{background:#fff;color:#1f3fa8;border:0;font-weight:600;min-height:48px;padding:0 22px}
+#status{padding:16px max(5vw,20px) 0;min-height:40px}
+#status.bad{color:light-dark(#b3261e,#ff9d94)}
+#shelf{padding:0 max(5vw,20px) 60px}
+.book{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding:18px 0}
+.book .open{border:0;padding:0;text-align:left;min-height:44px;border-radius:4px}
+.book .open b{display:block;font:600 22px/1.25 "Sitka Text",Georgia,serif}
+.book .open:hover b{color:var(--blue)}
+.book span,.bar+small{color:var(--soft);font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+body.drop{outline:6px dashed var(--blue);outline-offset:-14px}
+
+#reader nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px 16px}
+#chapter{flex:1;max-width:460px;text-overflow:ellipsis}
+#reader nav .gap{flex:1}
+#text{width:min(36em,100% - 48px);margin:28px auto 36px;font-family:"Sitka Text",Cambria,Georgia,serif;font-size:var(--size,20px);line-height:1.7;cursor:pointer}
+#text p{margin:0 0 .9em;hyphens:manual}
+#text h2{font-size:1.35em;line-height:1.25;margin:1.4em 0 .8em;text-wrap:balance}
+#text h2:first-child{margin-top:0}
+.turn{width:min(760px,100%);margin:0 auto;padding:8px 24px 72px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+button:disabled{opacity:.4;cursor:default}
+.ground{display:flex}.ground button:first-child{border-radius:8px 0 0 8px}.ground button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.ground [aria-pressed=true]{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+#library .ground button{border-color:#fff8;min-height:48px}#library .ground [aria-pressed=true]{background:#fff;color:#1f3fa8}
+.tools{display:flex;flex-wrap:wrap;gap:12px}
+::highlight(picked){background-color:var(--mark)}
+
+#help{position:absolute;z-index:3;width:min(430px,calc(100vw - 24px));max-height:min(520px,72vh);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0003;padding:16px 18px}
+#help .top{display:flex;gap:10px;align-items:start;justify-content:space-between}
+#help h3{font:600 22px/1.25 "Sitka Text",Georgia,serif;margin:0}
+#help h4{font-size:14px;font-weight:600;color:var(--blue);margin:14px 0 3px}
+#help p{margin:0 0 5px}
+#help .main{font-size:18px;font-weight:600}
+#help small{color:var(--soft);font-size:13.5px}
+#help button{min-height:36px;font-size:14px}
+#close{border:0;padding:0 10px;font-size:20px!important;line-height:1}
+#help .foot{margin-top:14px}
+#help details{border-top:1px solid var(--line);padding:9px 0}
+#help summary{cursor:pointer}
+#help details p{margin:6px 0 0 16px}
+@media(max-width:640px){.book{grid-template-columns:minmax(0,1fr) auto}.book .how{grid-row:2;grid-column:1/-1}h1{font-size:34px}#reader nav{flex-wrap:wrap}#chapter{order:5;flex-basis:100%;max-width:none}}
+html{-webkit-text-size-adjust:100%}
+button,select{touch-action:manipulation;min-height:44px}
+#text{-webkit-tap-highlight-color:transparent}
+#library header{padding-top:calc(28px + env(safe-area-inset-top))}
+#reader nav{padding-top:calc(8px + env(safe-area-inset-top))}
+#setup{padding:28px max(5vw,20px);max-width:620px}#setup h2{font:600 26px/1.2 Georgia,serif;margin:0 0 10px}#setup ol{padding-left:22px}#setup li{margin:8px 0}
+#setup .bar{height:10px;border-radius:5px;margin:18px 0 8px}#setup button{margin-top:10px}
+#pick{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--blue);color:var(--paper);border:0;font-weight:600;min-height:52px;padding:0 26px;border-radius:26px;box-shadow:0 6px 24px #0005;white-space:nowrap}
+#look{position:relative}#look>div{display:flex;gap:8px}#look>summary{display:none}
+@media(max-width:700px){
+#library header{padding-bottom:26px;gap:18px}
+#reader nav{flex-wrap:nowrap}#chapter{order:0;flex:1 1 0;width:0}#reader nav .gap{display:none}
+#look>summary{display:flex;align-items:center;list-style:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}#look>summary::-webkit-details-marker{display:none}
+#look>div{position:absolute;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 12px 40px #0004}
+#text{width:calc(100% - 40px);margin-top:20px}.turn{padding:8px 20px calc(60vh + env(safe-area-inset-bottom))}
+#help{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:100%;max-height:52vh!important;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:16px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 40px #0004;overscroll-behavior:contain}
+#help button{min-height:44px}#close{min-width:44px;font-size:26px!important}
+}
+footer{padding:0 max(5vw,20px) calc(30px + env(safe-area-inset-bottom));color:var(--soft);font-size:13px}footer a{color:inherit}
+</style>
+</head>
+<body>
+<main id="library">
+  <header>
+    <div><h1>Your French books</h1><p>Open a book, then tap a word or select a sentence to get help with it.</p></div>
+    <div class="tools"><div class="ground" role="group" aria-label="Background"><button data-t="light">White</button><button data-t="dark">Black</button></div><button id="add">Import a PDF or EPUB</button></div>
+    <input id="file" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" multiple hidden>
+  </header>
+  <section id="setup" hidden></section>
+  <div id="status" role="status"></div>
+  <div id="shelf"></div>
+  <footer>Dictionary: <a href="https://kaikki.org">Wiktionary, via kaikki.org</a> (CC BY-SA). Translator: Mozilla. <a href="NOTICE.txt">Credits</a></footer>
+</main>
+<main id="reader" hidden>
+  <nav>
+    <button id="back">Library</button>
+    <select id="chapter" aria-label="Chapter"></select>
+    <span class="gap"></span>
+    <details id="look"><summary aria-label="Text size and background">Aa</summary><div>
+    <button id="smaller" aria-label="Smaller text">A−</button>
+    <button id="bigger" aria-label="Bigger text">A+</button>
+    <div class="ground" role="group" aria-label="Background"><button data-t="light">White</button><button data-t="dark">Black</button></div></div></details>
+  </nav>
+  <article id="text" lang="fr"></article>
+  <div class="turn"><button id="prev">← Previous chapter</button><button id="next">Next chapter →</button></div>
+</main>
+<aside id="help" hidden aria-live="polite"></aside>
+<button id="pick" hidden>Translate selection</button>
+<script type="module">
+import { openDictionary, openTranslator, explainWord, explainSentence, known } from './words.js'
+import { readBook } from './books.js'
+const $ = id => document.getElementById(id)
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } }
+let book = null, chapter = 0, asked = 0, saveTimer = 0
+
+// ---------- books are kept in this phone's own storage ----------
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open('lecture', 1)
+  r.onupgradeneeded = () => { for (const n of ['book', 'info', 'place']) r.result.createObjectStore(n) }
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(Error('This phone won’t let the app save books. Private browsing may be on.'))
+})
+db.catch(() => {})
+async function data(mode, work) {
+  const t = (await db).transaction(['book', 'info', 'place'], mode)
+  return new Promise((ok, no) => {
+    const r = work(n => t.objectStore(n))
+    t.oncomplete = () => ok(r?.result)
+    t.onabort = t.onerror = () => no(Error(t.error?.name === 'QuotaExceededError' ? 'There isn’t enough free space on this phone.' : 'The phone couldn’t save this.'))
+  })
+}
+const read = (name, key) => data('readonly', s => s(name).get(key))
+async function books() {
+  const list = await data('readonly', s => s('info').getAll())
+  for (const b of list) b.place = await read('place', b.id)
+  return list.sort((a, b) => (b.place?.at || b.added) - (a.place?.at || a.added))
+}
+async function addBook(file) {
+  await ready
+  const buffer = await file.arrayBuffer(), hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))]
+  const id = hash.slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('')
+  const b = await readBook(file.name, buffer, known, (n, all) => say(`Importing ${file.name}… page ${n} of ${all}`))
+  const info = { id, title: b.title, author: b.author, kind: b.kind, added: Date.now(), sizes: b.chapters.map(c => c.blocks.reduce((n, x) => n + x[1].length, 0)) }
+  await data('readwrite', s => { s('book').put({ ...b, id }, id); s('info').put(info, id) })
+  navigator.storage?.persist?.()
+}
+
+// ---------- first launch: bring everything onto the phone ----------
+const STORE = 'lecture-data-1', mega = n => Math.round(n / 1e6)
+let markReady, ready = new Promise(ok => markReady = ok)
+async function stored(path, size, onBytes) {
+  const cache = await caches.open(STORE), url = new URL(path, location.href).href, old = await cache.match(url)
+  if (old) { onBytes(size); return old }
+  const r = await fetch(url)
+  if (!r.ok) throw Error('The download was refused (' + r.status + ').')
+  const parts = [], reader = r.body.getReader(); let got = 0
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; onBytes(value.length) }
+  if (got !== size) { onBytes(-got); throw Error('The download was cut off.') }
+  const fresh = new Response(new Blob(parts), { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } })
+  await cache.put(url, fresh.clone()); return fresh
+}
+function setup(...nodes) { $('setup').replaceChildren(...nodes); $('setup').hidden = !nodes.length; $('add').hidden = $('shelf').hidden = nodes.length > 0 }
+async function prepare(here) {
+  const phone = /iPhone|iPad/.test(navigator.userAgent), installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
+  if (phone && !installed && !here) {
+    const steps = make('ol'), skip = make('button', 'Use it here in Safari instead')
+    for (const t of ['Tap the Share button in Safari.', 'Choose “Add to Home Screen”, then “Add”.', 'Open “Lecture” from your home screen while you still have internet. It downloads once, then works without internet.']) steps.append(make('li', t))
+    skip.onclick = () => prepare(true)
+    return setup(make('h2', 'Put this app on your iPhone'), steps, skip)
+  }
+  const list = await fetch('assets.json').then(r => r.json()).catch(() => null)
+  if (!list) return retry(Error('No internet connection.'))
+  const total = list.reduce((n, a) => n + a[1], 0), cache = await caches.open(STORE)
+  const missing = (await Promise.all(list.map(async a => !await cache.match(new URL(a[0], location.href).href)))).some(Boolean)
+  const bar = make('div', null, 'bar'), fill = make('i'), text = make('p', '')
+  bar.append(fill); let got = 0
+  const show = n => { got += n; fill.style.width = 100 * got / total + '%'; text.textContent = `${mega(got)} of ${mega(total)} MB` }
+  if (missing) { setup(make('h2', 'Getting ready to work without internet'), make('p', 'This happens only once. Keep the app open.'), bar, text); show(0) }
+  try {
+    const files = {}
+    for (const [path, size] of list) files[path] = await stored(path, size, show)
+    const buffer = async p => files[p].arrayBuffer()
+    const joined = async start => new Blob(await Promise.all(Object.keys(files).filter(p => p.startsWith(start + '.part')).sort().map(p => files[p].blob()))).arrayBuffer()
+    await openDictionary(await joined('dictionary'))
+    await openTranslator(await joined('model/model'), await buffer('model/lex.50.50.fren.s2t.bin'), await buffer('model/vocab.fren.spm'))
+    setup(); markReady(); if (missing) say('Ready. The app now works without internet.')
+  } catch (e) { retry(e) }
+}
+function retry(e) {
+  const b = make('button', 'Try again'); b.onclick = () => prepare(true)
+  const full = e.name === 'QuotaExceededError'
+  setup(make('h2', 'The app isn’t ready yet'), make('p', full ? 'There isn’t enough free space on this phone.' : (e.message || 'Something went wrong.') + ' Check your internet connection. What is already downloaded is kept.'), b)
+}
+
+// ---------- library ----------
+function progress(b) {
+  if (!b.place) return 0
+  const all = b.sizes.reduce((x, y) => x + y, 0)
+  return Math.round(100 * b.sizes.slice(0, b.place.chapter).reduce((x, y) => x + y, 0) / all)
+}
+async function showLibrary() {
+  hideHelp(); $('reader').hidden = true; $('library').hidden = false; document.title = 'Lecture'; book = null
+  let list
+  try { list = await books() } catch (e) { return say(e.message, true) }
+  $('shelf').replaceChildren(...list.map(b => {
+    const row = make('div', null, 'book'), open = make('button', null, 'open')
+    open.append(make('b', b.title), make('span', [b.author, b.kind].filter(Boolean).join(' · ')))
+    open.onclick = () => openBook(b.id)
+    const how = make('div', null, 'how'), bar = make('div', null, 'bar'), fill = make('i'), pc = progress(b)
+    fill.style.width = pc + '%'; bar.append(fill)
+    how.append(bar, make('small', b.place ? pc + '% read' : 'Not started'))
+    const del = make('button', 'Remove')
+    del.onclick = async () => {
+      if (del.dataset.sure) { await data('readwrite', s => { for (const n of ['book', 'info', 'place']) s(n).delete(b.id) }).catch(e => say(e.message, true)); return showLibrary() }
+      del.dataset.sure = 1; del.textContent = 'Really remove?'
+      setTimeout(() => { delete del.dataset.sure; del.textContent = 'Remove' }, 4000)
+    }
+    row.append(open, how, del); return row
+  }))
+  if (!list.length) $('shelf').append(make('p', 'No books yet. Tap “Import a PDF or EPUB” and choose one from your files.'))
+}
+function say(text, bad) { $('status').textContent = text; $('status').className = bad ? 'bad' : '' }
+async function importFiles(files) {
+  const problems = []; let done = 0
+  for (const f of files) {
+    say('Importing ' + f.name + '…')
+    try { await addBook(f); done++ }
+    catch (e) { problems.push(f.name + ': ' + e.message) }
+  }
+  await showLibrary()
+  say(problems.join('  ') || (done === 1 ? 'Book added.' : done + ' books added.'), problems.length > 0)
+}
+$('add').onclick = () => $('file').click()
+$('file').onchange = async e => { await importFiles([...e.target.files]); e.target.value = '' }
+addEventListener('dragover', e => { e.preventDefault(); if (!book) document.body.classList.add('drop') })
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drop') })
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drop'); if (!book && e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]) })
+
+// ---------- reader ----------
+async function openBook(id) {
+  try { book = { ...await read('book', id), place: await read('place', id) } } catch (e) { return say(e.message, true) }
+  say(''); $('library').hidden = true; $('reader').hidden = false; document.title = book.title
+  $('chapter').replaceChildren(...book.chapters.map((c, i) => { const o = make('option', c.title); o.value = i; return o }))
+  showChapter(book.place?.chapter ?? 0, book.place?.block ?? 0, book.place?.offset ?? 0)
+}
+function showChapter(n, block = 0, offset = 0) {
+  hideHelp()
+  chapter = Math.max(0, Math.min(n, book.chapters.length - 1))
+  $('chapter').value = chapter
+  $('text').replaceChildren(...book.chapters[chapter].blocks.map(([kind, text]) => make(kind === 'h' ? 'h2' : 'p', text)))
+  $('prev').disabled = !chapter
+  $('next').disabled = chapter === book.chapters.length - 1
+  spot = { block, offset }
+  goToSpot(); savePlace()
+}
+
+// The place in the chapter: the first letter visible under the top bar
+let spot = { block: 0, offset: 0 }
+const topEdge = () => document.querySelector('#reader nav').offsetHeight + 12
+function letterBox(node, at) {
+  const r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + 1)
+  return r.getBoundingClientRect()
+}
+function goToSpot() {
+  const node = $('text').children[spot.block]?.firstChild
+  if (!node || (!spot.block && !spot.offset)) return scrollTo(0, 0)
+  scrollTo(0, letterBox(node, Math.min(spot.offset, node.length - 1)).top + scrollY - topEdge())
+}
+function findSpot() {
+  const edge = topEdge(), blocks = [...$('text').children]
+  const block = blocks.findIndex(b => b.getBoundingClientRect().bottom > edge + 4)
+  if (scrollY < 5 || block < 0) return { block: scrollY < 5 ? 0 : blocks.length - 1, offset: 0 }
+  const node = blocks[block].firstChild
+  let low = 0, high = node.length - 1
+  while (low < high) { const mid = (low + high) >> 1; if (letterBox(node, mid).bottom > edge + 4) high = mid; else low = mid + 1 }
+  return { block, offset: low }
+}
+function relayout() { if (book) { hideHelp(); goToSpot() } }
+async function savePlace() {
+  if (!book) return
+  const id = book.id, now = { chapter, ...spot, at: Date.now() }
+  await data('readwrite', s => s('place').put(now, id)).catch(() => {})
+}
+addEventListener('scroll', () => {
+  clearTimeout(saveTimer)
+  if (book) saveTimer = setTimeout(() => { if (book) { spot = findSpot(); savePlace() } }, 250)
+}, { passive: true })
+$('back').onclick = async () => { clearTimeout(saveTimer); spot = findSpot(); await savePlace(); showLibrary() }
+$('chapter').onchange = e => { showChapter(+e.target.value); e.target.blur() }
+const turn = by => { if (book.chapters[chapter + by]) showChapter(chapter + by) }
+$('prev').onclick = () => turn(-1)
+$('next').onclick = () => turn(1)
+addEventListener('keydown', e => {
+  if (!book || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.target.tagName === 'SELECT') return
+  if (e.key === 'ArrowRight') turn(1)
+  else if (e.key === 'ArrowLeft') turn(-1)
+  else return
+  e.preventDefault()
+})
+
+let size = +store.get('size') || 20
+const setSize = n => { size = Math.max(15, Math.min(32, n)); store.set('size', size); document.documentElement.style.setProperty('--size', size + 'px'); relayout() }
+$('smaller').onclick = () => setSize(size - 1)
+$('bigger').onclick = () => setSize(size + 1)
+const setTheme = t => {
+  document.documentElement.dataset.theme = t; store.set('theme', t)
+  document.querySelectorAll('.ground button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t))
+}
+document.querySelectorAll('.ground button').forEach(b => b.onclick = () => setTheme(b.dataset.t))
+
+// ---------- picking a word or a sentence ----------
+const segmenter = new Intl.Segmenter('fr', { granularity: 'sentence' })
+function sentenceAt(text, at) {
+  const parts = [...segmenter.segment(text)]
+  const s = parts.find(p => at >= p.index && at < p.index + p.segment.length) || parts.at(-1)
+  return { start: s.index, end: s.index + s.segment.trimEnd().length }
+}
+function rangeOf(node, start, end) { const r = document.createRange(); r.setStart(node, start); r.setEnd(node, end); return r }
+function mark(range) { if (window.Highlight) CSS.highlights.set('picked', new Highlight(range)) }
+function pickWord(node, at) {
+  const text = node.data, find = re => [...text.matchAll(re)].find(m => at >= m.index && at <= m.index + m[0].length)
+  const part = find(/[\p{L}\p{M}]+/gu), token = find(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*['’]?/gu)
+  if (!part) return hideHelp()
+  const s = sentenceAt(text, part.index), range = rangeOf(node, part.index, part.index + part[0].length)
+  mark(range)
+  ask(range, 'word', { token: token[0].replace(/['’]$/, ''), part: part[0], offset: part.index - s.start, sentence: text.slice(s.start, s.end) },
+    r => showWord(r, () => { const all = rangeOf(node, s.start, s.end); mark(all); askSentence(all) }))
+}
+const askSentence = range => ask(range, 'sentence', { text: range.toString().replace(/\s+/g, ' ').trim() }, showSentence)
+
+// Tap = word. A selection made with the finger or mouse gets a button, so it can be adjusted first.
+$('text').addEventListener('click', e => {
+  if (!getSelection().isCollapsed) return
+  const spot = document.caretPositionFromPoint?.(e.clientX, e.clientY), old = spot ? null : document.caretRangeFromPoint?.(e.clientX, e.clientY)
+  const node = spot?.offsetNode ?? old?.startContainer, at = spot?.offset ?? old?.startOffset
+  if (node?.nodeType === 3 && $('text').contains(node)) pickWord(node, at)
+})
+let selected = null
+document.addEventListener('selectionchange', () => {
+  const s = getSelection(), inside = book && !s.isCollapsed && s.toString().trim() && $('text').contains(s.anchorNode) && $('text').contains(s.focusNode)
+  selected = inside ? s.getRangeAt(0).cloneRange() : null
+  $('pick').hidden = !inside
+  if (inside && !$('help').hidden) hideHelp()
+})
+$('pick').addEventListener('pointerdown', e => {
+  e.preventDefault()
+  const range = selected
+  if (!range) return
+  getSelection().removeAllRanges(); $('pick').hidden = true
+  const words = range.toString().trim().split(/\s+/)
+  if (words.length === 1 && range.startContainer === range.endContainer && range.startContainer.nodeType === 3)
+    return pickWord(range.startContainer, range.startOffset + range.toString().match(/^[^\p{L}]*/u)[0].length)
+  mark(range); askSentence(range)
+})
+
+// ---------- the help box ----------
+const POS = { noun: 'noun', verb: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', pron: 'pronoun', det: 'determiner', conj: 'conjunction', intj: 'exclamation', name: 'name', phrase: 'expression', prep_phrase: 'expression', proverb: 'proverb', num: 'number', article: 'article', particle: 'particle', contraction: 'contraction' }
+const GENDER = { m: 'masculine', f: 'feminine', mf: 'masculine or feminine' }
+const kindOf = w => [POS[w.pos] || w.pos, GENDER[w.gender]].filter(Boolean).join(', ')
+const gloss = ([text, tags]) => tags.length ? text + ' (' + tags.join(', ') + ')' : text
+let anchor = null
+function hideHelp() { $('help').hidden = true; asked++; window.CSS?.highlights?.delete('picked') }
+function place() {
+  if (innerWidth <= 700) { // a sheet at the bottom: move the text up if the sheet would cover the word
+    const r = anchor.getBoundingClientRect(), room = innerHeight - $('help').offsetHeight - 24
+    if (r.bottom > room) scrollBy({ top: Math.min(r.bottom - room, r.top - topEdge() - 8) })
+    return
+  }
+  // Under the text if it fits, else on the side with more room, shrunk (it scrolls) to stay on screen
+  const r = anchor.getBoundingClientRect(), box = $('help')
+  box.style.maxHeight = ''
+  const under = innerHeight - r.bottom - 22, over = r.top - 76, down = box.offsetHeight <= under || under >= over
+  box.style.maxHeight = Math.max(220, Math.min(520, down ? under : over)) + 'px'
+  const h = box.offsetHeight, w = box.offsetWidth
+  const y = Math.max(64, Math.min(down ? r.bottom + 10 : r.top - h - 10, innerHeight - h - 12))
+  box.style.top = y + scrollY + 'px'
+  box.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 12)) + 'px'
+}
+function fill(...nodes) {
+  const top = make('div', null, 'top'), x = make('button', '×'); x.id = 'close'; x.setAttribute('aria-label', 'Close'); x.onclick = hideHelp
+  const first = make('div'); first.append(nodes.shift()); top.append(first, x)
+  $('help').replaceChildren(top, ...nodes.flat().filter(Boolean)); $('help').hidden = false; $('help').scrollTop = 0; place()
+}
+async function ask(range, what, body, show) {
+  const mine = ++asked; anchor = range
+  const wait = setTimeout(() => mine === asked && fill(make('p', 'Looking it up…')), 150)
+  try { await ready; const r = await (what === 'word' ? explainWord(body) : explainSentence(body.text.slice(0, 3000))); if (mine === asked) show(r) }
+  catch (e) { if (mine === asked) fill(make('p', e.message)) }
+  finally { clearTimeout(wait) }
+}
+const section = (title, lines, lang) => lines.length ? [make('h4', title), ...lines.map(t => { const p = make('p', t); if (lang) p.lang = lang; return p })] : []
+function wordParts(w) {
+  const [first, ...rest] = w.en
+  return [
+    first && [make('h4', 'Translation'), make('p', gloss(first), 'main'), rest.length && make('p', rest.map(gloss).join(' · '))],
+    section('Explanation in English (automatic)', w.explain || []),
+    section('Explication en français', w.fr.map(gloss), 'fr'),
+  ].flat(3).filter(Boolean)
+}
+function showWord(w, whole) {
+  const foot = make('div', null, 'foot'), b = make('button', 'Translate the whole sentence'); b.onclick = whole; foot.append(b)
+  const head = make('div'); head.append(Object.assign(make('h3', w.word), { lang: 'fr' }))
+  if (w.missing) return fill(head, make('p', 'This word isn’t in the dictionaries. It may be a name.'), section('Possible translation', [w.guess]), foot)
+  head.append(make('small', kindOf(w)))
+  const note = w.note && make('p'); if (note) note.append(make('small', '« ' + w.clicked + ' » : ' + w.note))
+  let phrase = null
+  if (w.phrase) { phrase = make('details'); const s = make('summary'); s.append(make('b', w.phrase.word), ' ' + (w.phrase.en[0] ? gloss(w.phrase.en[0]) : '')); phrase.append(s, ...wordParts(w.phrase)); phrase.open = true }
+  const others = w.others?.length ? section('It can also be', w.others.map(o => o.word + ' (' + (POS[o.pos] || o.pos) + '): ' + o.en)) : []
+  fill(head, note, phrase && make('h4', 'Part of this expression'), phrase, wordParts(w), others, foot)
+}
+function showSentence(s) {
+  const list = s.words.map(w => {
+    const d = make('details'), sum = make('summary')
+    sum.append(Object.assign(make('b', w.word), { lang: 'fr' }), '  ' + (w.en[0] ? gloss(w.en[0]) : ''))
+    d.append(sum, ...(w.explain || []).map(t => make('p', t)), ...w.fr.slice(0, 1).map(f => Object.assign(make('p', gloss(f)), { lang: 'fr' })))
+    return d
+  })
+  fill(make('h4', 'Translation'), make('p', s.translation, 'main'), list.length && make('h4', 'Harder words (tap one for the explanations)'), list)
+}
+addEventListener('mousedown', e => { if (!$('help').hidden && !$('help').contains(e.target) && !$('text').contains(e.target)) hideHelp() })
+addEventListener('keydown', e => { if (e.key === 'Escape') hideHelp() })
+let wide = innerWidth
+addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; relayout() } })
+addEventListener('pointerdown', e => { if (innerWidth <= 700 && $('look').open && !$('look').contains(e.target)) $('look').open = false })
+if (innerWidth > 700) $('look').open = true
+addEventListener('visibilitychange', () => { if (document.hidden && book) { spot = findSpot(); savePlace() } })
+
+setSize(size)
+setTheme(store.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+showLibrary(); prepare()
+</script>
+</body>
+</html>
